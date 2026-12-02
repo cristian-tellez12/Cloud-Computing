@@ -259,11 +259,60 @@
       pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.stroke();
 
+            // Head with a face
+      const hx = pts[0].x, hy = pts[0].y;
+      const fx = dir.x, fy = dir.y;       // forward direction
+      const sx = -dir.y, sy = dir.x;      // sideways direction
+      const r = size / 2 - 1;
+
+      // Tongue (flicks in and out while playing)
+      if (mode === "play" && Math.floor(now / 350) % 2 === 0) {
+        const tx = hx + fx * (r + size * 0.4);
+        const ty = hy + fy * (r + size * 0.4);
+        const fork = size * 0.12;
+        ctx.strokeStyle = "#e33";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(hx + fx * r, hy + fy * r);
+        ctx.lineTo(tx, ty);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + fx * fork + sx * fork, ty + fy * fork + sy * fork);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + fx * fork - sx * fork, ty + fy * fork - sy * fork);
+        ctx.stroke();
+      }
+
       // Head
       ctx.fillStyle = "#fac";
       ctx.beginPath();
-      ctx.arc(pts[0].x, pts[0].y, size / 2 - 1, 0, Math.PI * 2);
+      ctx.arc(hx, hy, r, 0, Math.PI * 2);
       ctx.fill();
+
+      // Eyes
+      for (const side of [-1, 1]) {
+        const ex = hx + fx * size * 0.15 + sx * side * size * 0.2;
+        const ey = hy + fy * size * 0.15 + sy * side * size * 0.2;
+        if (mode === "over") {
+          // X eyes when the game is over
+          const k = size * 0.1;
+          ctx.strokeStyle = "#111";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(ex - k, ey - k); ctx.lineTo(ex + k, ey + k);
+          ctx.moveTo(ex + k, ey - k); ctx.lineTo(ex - k, ey + k);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(ex, ey, size * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(ex + fx * size * 0.05, ey + fy * size * 0.05, size * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       if (mode === "over") {
         ctx.fillStyle = "rgba(0,0,0,0.65)";
