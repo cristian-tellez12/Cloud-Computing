@@ -13,13 +13,13 @@
 </head>
 <body>
   <div id="info">Score: <span id="score">0</span> &nbsp; Best: <span id="best">0</span></div>
-  <canvas id="game" width="400" height="400"></canvas>
+  <canvas id="game" width="560" height="560"></canvas>
   <small>Arrow keys or WASD to move. Swipe on a phone. Space to restart.</small>
 
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    const size = 20;                    // size of one square in pixels
+    const size = 28;                    // size of one square in pixels
     const cells = canvas.width / size;  // 20 x 20 grid
 
     let snake, dir, nextDir, food, score, best = 0, alive, timer;
@@ -69,16 +69,38 @@
     }
 
     function draw() {
-      ctx.fillStyle = "#1b1b1b";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let x = 0; x < cells; x++) {
+        for (let y = 0; y < cells; y++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? "#1c1019" : "#2a1824";
+          ctx.fillRect(x * size, y * size, size, size);
+        }
+      }
 
+            // Apple: a circle
       ctx.fillStyle = "#e33";
-      ctx.fillRect(food.x * size, food.y * size, size - 2, size - 2);
+      ctx.beginPath();
+      ctx.arc(food.x * size + size / 2 - 1, food.y * size + size / 2 - 1, size / 2 - 2, 0, Math.PI * 2);
+      ctx.fill();
 
+            // Snake: one smooth connected body
+      ctx.lineWidth = size - 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#f5a";
+      ctx.beginPath();
       snake.forEach((s, i) => {
-        ctx.fillStyle = i === 0 ? "#fac" : "#f5a";
-        ctx.fillRect(s.x * size, s.y * size, size - 2, size - 2);
+        const px = s.x * size + size / 2 - 1;
+        const py = s.y * size + size / 2 - 1;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       });
+      ctx.stroke();
+
+      // Head (a slightly lighter, bigger circle)
+      ctx.fillStyle = "#fac";
+      ctx.beginPath();
+      ctx.arc(snake[0].x * size + size / 2 - 1, snake[0].y * size + size / 2 - 1, size / 2 - 1, 0, Math.PI * 2);
+      ctx.fill();
 
       if (!alive) {
         ctx.fillStyle = "rgba(0,0,0,0.65)";
